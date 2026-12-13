@@ -1,0 +1,103 @@
+import type { TranscriptState } from './types';
+
+export function createSampleTranscriptState(): TranscriptState {
+  return {
+    version: 1,
+    curriculumMode: 'total',
+    remainingUnitsInput: 66,
+    totalCurriculumUnits: 145,
+    whatIfEnabled: false,
+    semesters: [
+      {
+        id: 'sample-sem-1',
+        academicYear: '2023-2024',
+        term: '1st Sem',
+        isPlanned: false,
+        isUnderloadExempt: false,
+        courses: [
+          { id: 's1-c1', code: 'CMSC 11', type: 'Major/Core', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's1-c2', code: 'MATH 27', type: 'Major/Core', units: 4, grade: '1.75', includeInCwag: true },
+          { id: 's1-c3', code: 'KAS 1', type: 'GE Course', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's1-c4', code: 'COMM 10', type: 'GE Course', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's1-c5', code: 'ETHICS 1', type: 'GE Course', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's1-c6', code: 'HK 11', type: 'HK/PE', units: 2, grade: '1.00', includeInCwag: false },
+          { id: 's1-c7', code: 'NSTP 1', type: 'NSTP', units: 3, grade: 'P', includeInCwag: false },
+        ],
+      },
+      {
+        id: 'sample-sem-2',
+        academicYear: '2023-2024',
+        term: '2nd Sem',
+        isPlanned: false,
+        isUnderloadExempt: false,
+        courses: [
+          { id: 's2-c1', code: 'CMSC 21', type: 'Major/Core', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's2-c2', code: 'CMSC 56', type: 'Major/Core', units: 3, grade: '1.75', includeInCwag: true },
+          { id: 's2-c3', code: 'MATH 28', type: 'Major/Core', units: 3, grade: '2.00', includeInCwag: true },
+          { id: 's2-c4', code: 'ARTS 1', type: 'GE Course', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's2-c5', code: 'STS 1', type: 'GE Elective', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's2-c6', code: 'HK 12', type: 'HK/PE', units: 2, grade: '1.00', includeInCwag: false },
+          { id: 's2-c7', code: 'NSTP 2', type: 'NSTP', units: 3, grade: 'P', includeInCwag: false },
+        ],
+      },
+      {
+        id: 'sample-sem-3',
+        academicYear: '2024-2025',
+        term: '1st Sem',
+        isPlanned: false,
+        isUnderloadExempt: false,
+        courses: [
+          { id: 's3-c1', code: 'CMSC 22', type: 'Major/Core', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's3-c2', code: 'CMSC 123', type: 'Major/Core', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's3-c3', code: 'CMSC 130', type: 'Major/Core', units: 3, grade: '1.75', includeInCwag: true },
+          { id: 's3-c4', code: 'STAT 101', type: 'Major/Core', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's3-c5', code: 'HIST 3', type: 'GE Elective', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's3-c6', code: 'HK 12', type: 'HK/PE', units: 2, grade: '1.25', includeInCwag: false },
+        ],
+      },
+      {
+        id: 'sample-sem-4',
+        academicYear: '2024-2025',
+        term: '2nd Sem',
+        isPlanned: false,
+        isUnderloadExempt: false,
+        courses: [
+          { id: 's4-c1', code: 'CMSC 124', type: 'Major/Core', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's4-c2', code: 'CMSC 125', type: 'Major/Core', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's4-c3', code: 'CMSC 141', type: 'Major/Core', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's4-c4', code: 'CMSC 199', type: 'SP/Thesis', units: 3, grade: 'S', includeInCwag: true },
+          { id: 's4-c5', code: 'ECON 11', type: 'Elective', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's4-c6', code: 'PI 100', type: 'GE Course', units: 3, grade: '1.25', includeInCwag: true },
+        ],
+      },
+      {
+        id: 'sample-sem-5',
+        academicYear: '2025-2026',
+        term: '1st Sem',
+        isPlanned: false,
+        isUnderloadExempt: false,
+        courses: [
+          { id: 's5-c1', code: 'CMSC 128', type: 'Major/Core', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's5-c2', code: 'CMSC 137', type: 'Major/Core', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's5-c3', code: 'CMSC 191', type: 'Elective', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's5-c4', code: 'CMSC 199', type: 'SP/Thesis', units: 3, grade: '1.25', includeInCwag: true, linkPriorThesisS: true },
+          { id: 's5-c5', code: 'WIKA 1', type: 'GE Elective', units: 3, grade: '1.25', includeInCwag: true },
+        ],
+      },
+      {
+        id: 'sample-sem-6',
+        academicYear: '2025-2026',
+        term: '2nd Sem',
+        isPlanned: true,
+        isUnderloadExempt: false,
+        courses: [
+          { id: 's6-c1', code: 'CMSC 170', type: 'Elective', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's6-c2', code: 'CMSC 180', type: 'Elective', units: 3, grade: '1.50', includeInCwag: true },
+          { id: 's6-c3', code: 'CMSC 200', type: 'SP/Thesis', units: 3, grade: '1.25', includeInCwag: true, linkPriorThesisS: true },
+          { id: 's6-c4', code: 'PHILO 1', type: 'GE Course', units: 3, grade: '1.25', includeInCwag: true },
+          { id: 's6-c5', code: 'SAS 1', type: 'GE Elective', units: 3, grade: 'PLANNED', includeInCwag: true },
+        ],
+      },
+    ],
+  };
+}
