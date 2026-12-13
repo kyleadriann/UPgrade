@@ -306,11 +306,12 @@ export function ImportExportModal({
                       ))}
                     </select>
                   </div>
-                  <label className="mb-1 flex items-center gap-1.5 text-xs font-medium">
+                  <label className="mb-1 flex cursor-pointer items-center gap-1.5 text-xs font-medium">
                     <input
                       type="checkbox"
                       checked={newPlanned}
                       onChange={(e) => setNewPlanned(e.target.checked)}
+                      className="up-checkbox cursor-pointer"
                     />
                     <span>Planned</span>
                   </label>

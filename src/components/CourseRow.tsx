@@ -430,7 +430,7 @@ export function CourseRow({
               ? `${course.type} is excluded from GWA & CWAG by UP rules`
               : 'Toggle whether this course counts toward your degree curriculum CWAG'
           }
-          className="h-4 w-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+          className="up-checkbox cursor-pointer"
         />
       </td>
 
@@ -548,7 +548,7 @@ export function CourseMobileRow({
             disabled={isNonGwa}
             onChange={(e) => onUpdate({ includeInCwag: e.target.checked })}
             aria-label="Counts toward CWAG"
-            className="h-4 w-4 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+            className="up-checkbox cursor-pointer"
           />
           <span>CWAG</span>
         </label>

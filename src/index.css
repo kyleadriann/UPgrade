@@ -293,6 +293,46 @@ dialog.modal-card[open] {
   }
 }
 
+/* Custom UP Maroon checkboxes (prevents browser-specific wireframe skins like Opera GX) */
+.up-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  vertical-align: middle;
+  border-radius: 0.275rem;
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.up-checkbox:hover:not(:disabled) {
+  border-color: var(--up-maroon);
+}
+
+.up-checkbox:checked {
+  background-color: var(--up-maroon-solid);
+  border-color: var(--up-maroon-solid);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5L6.5 11.5L12.5 4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 0.78rem 0.78rem;
+}
+
+.up-checkbox:disabled {
+  background-color: var(--bg-surface-muted);
+  border-color: var(--border-subtle);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.up-checkbox:focus-visible {
+  outline: 2px solid var(--up-maroon);
+  outline-offset: 2px;
+}
+
 /* Woven UP Sablay stripe ribbon */
 .sablay-weave {
   background: repeating-linear-gradient(
