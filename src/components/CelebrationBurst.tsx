@@ -1,8 +1,10 @@
+import { Heart, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 interface CelebrationBurstProps {
   burstKey: number;
   message?: string | null;
+  variant?: 'default' | 'tribute';
 }
 
 type ToastPhase = 'idle' | 'entering' | 'exiting';
@@ -42,15 +44,38 @@ function drawSunflower(ctx: CanvasRenderingContext2D, size: number) {
   ctx.fill();
 }
 
-export function CelebrationBurst({ burstKey, message }: CelebrationBurstProps) {
+export function CelebrationBurst({
+  burstKey,
+  message,
+  variant = 'default',
+}: CelebrationBurstProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
+  const exitTimerRef = useRef<number | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
   const [phase, setPhase] = useState<ToastPhase>('idle');
+
+  const handleDismiss = () => {
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+    setPhase('exiting');
+    hideTimerRef.current = window.setTimeout(() => {
+      setPhase('idle');
+    }, 450);
+  };
 
   useEffect(() => {
     if (burstKey <= 0) return;
 
     setPhase('entering');
+    const isTribute = variant === 'tribute';
+    const holdMs = isTribute ? 8200 : 3100;
 
     const prefersReduced =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -77,7 +102,8 @@ export function CelebrationBurst({ burstKey, message }: CelebrationBurstProps) {
       const originY = pillRect ? pillRect.top + 2 : h - 68;
 
       const gravity = 0.34;
-      const particles: Particle[] = Array.from({ length: 84 }, (_, i) => {
+      const particleCount = isTribute ? 96 : 84;
+      const particles: Particle[] = Array.from({ length: particleCount }, (_, i) => {
         // Fan upward between roughly -128deg and -52deg centered at -90deg (straight up)
         const spreadAngle = -Math.PI / 2 + (Math.random() - 0.5) * 0.92;
         const targetRise = Math.max(180, h * (0.56 + Math.random() * 0.16));
@@ -144,18 +170,24 @@ export function CelebrationBurst({ burstKey, message }: CelebrationBurstProps) {
       rafId = window.requestAnimationFrame(tick);
     }, 300);
 
-    const exitTimer = window.setTimeout(() => {
+    exitTimerRef.current = window.setTimeout(() => {
       setPhase('exiting');
-    }, 3100);
+    }, holdMs);
 
-    const hideTimer = window.setTimeout(() => {
+    hideTimerRef.current = window.setTimeout(() => {
       setPhase('idle');
-    }, 3550);
+    }, holdMs + 450);
 
     return () => {
       window.clearTimeout(fireTimer);
-      window.clearTimeout(exitTimer);
-      window.clearTimeout(hideTimer);
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
+      }
+      if (hideTimerRef.current !== null) {
+        window.clearTimeout(hideTimerRef.current);
+        hideTimerRef.current = null;
+      }
       window.cancelAnimationFrame(rafId);
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext('2d');
@@ -163,7 +195,9 @@ export function CelebrationBurst({ burstKey, message }: CelebrationBurstProps) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     };
-  }, [burstKey]);
+  }, [burstKey, variant]);
+
+  const isTribute = variant === 'tribute';
 
   return (
     <>
@@ -173,21 +207,51 @@ export function CelebrationBurst({ burstKey, message }: CelebrationBurstProps) {
         aria-hidden="true"
       />
       {burstKey > 0 && phase !== 'idle' && message && (
-        <div
-          key={burstKey}
-          ref={pillRef}
-          role="status"
-          aria-live="polite"
-          className={`up-droplet-toast rounded-full border px-4 py-2 text-xs font-bold text-white shadow-lg ${
-            phase === 'exiting' ? 'up-droplet-exit' : 'up-droplet-enter'
-          }`}
-          style={{
-            backgroundColor: 'var(--up-green-solid)',
-            borderColor: '#F3AA2C',
-          }}
-        >
-          {message}
-        </div>
+        isTribute ? (
+          <div
+            key={burstKey}
+            ref={pillRef}
+            role="status"
+            aria-live="polite"
+            className={`up-droplet-toast up-droplet-toast-tribute flex items-center gap-3 rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold text-white shadow-2xl ${
+              phase === 'exiting' ? 'up-droplet-exit' : 'up-droplet-enter'
+            }`}
+            style={{
+              backgroundColor: 'var(--up-maroon-solid)',
+              borderColor: '#F3AA2C',
+              boxShadow:
+                '0 14px 32px -6px rgba(123, 17, 19, 0.55), 0 0 0 1px rgba(243, 170, 44, 0.35)',
+            }}
+          >
+            <Heart className="h-4 w-4 shrink-0 fill-[#F3AA2C] text-[#F3AA2C]" />
+            <span className="leading-snug">{message}</span>
+            <button
+              type="button"
+              onClick={handleDismiss}
+              className="ml-1 shrink-0 rounded-lg p-1 text-white/75 transition-colors hover:bg-white/15 hover:text-white"
+              aria-label="Dismiss note"
+              title="Dismiss"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : (
+          <div
+            key={burstKey}
+            ref={pillRef}
+            role="status"
+            aria-live="polite"
+            className={`up-droplet-toast rounded-full border px-4 py-2 text-xs font-bold text-white shadow-lg ${
+              phase === 'exiting' ? 'up-droplet-exit' : 'up-droplet-enter'
+            }`}
+            style={{
+              backgroundColor: 'var(--up-green-solid)',
+              borderColor: '#F3AA2C',
+            }}
+          >
+            {message}
+          </div>
+        )
       )}
     </>
   );

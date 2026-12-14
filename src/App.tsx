@@ -27,6 +27,16 @@ import { usePaskoMode } from './hooks/usePaskoMode';
 import { useTranscriptStore } from './state/useTranscriptStore';
 
 const DENSE_STORAGE_KEY = 'upgrade:dense:v1';
+const CREST_NOTE_B64 =
+  'VGhpcyBwcm9qZWN0IGlzIGFsbCB0aGFua3MgdG8gbXkgZ2YgS3Jpc2hhLCBJJ20gYWx3YXlzIHByb3VkIG9mIHlvdSwgcGFkYXlvbiBteSBpc2thIQ==';
+
+function decodeCrestNote(): string {
+  try {
+    return window.atob(CREST_NOTE_B64);
+  } catch {
+    return 'Padayon, Iskolar ng Bayan!';
+  }
+}
 
 export function App() {
   const { resolvedScheme, toggleScheme } = useColorScheme();
@@ -78,14 +88,19 @@ export function App() {
   // Celebration burst state & Easter egg click counter
   const [burstKey, setBurstKey] = useState(0);
   const [burstMsg, setBurstMsg] = useState<string | null>(null);
+  const [burstVariant, setBurstVariant] = useState<'default' | 'tribute'>('default');
   const crestClicksRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
   const gradCelebratedRef = useRef<boolean>(false);
   const paskoWelcomeFiredRef = useRef<boolean>(false);
 
-  const triggerCelebration = useCallback((message?: string) => {
-    setBurstMsg(message ?? 'Padayon, Iskolar!');
-    setBurstKey((k) => k + 1);
-  }, []);
+  const triggerCelebration = useCallback(
+    (message?: string, variant: 'default' | 'tribute' = 'default') => {
+      setBurstMsg(message ?? 'Padayon, Iskolar!');
+      setBurstVariant(variant);
+      setBurstKey((k) => k + 1);
+    },
+    []
+  );
 
   // Automatically trigger "Maligayang Pasko, Iskolar!" reverse-droplet celebration
   // every time a user opens the website throughout December (removed outside December).
@@ -189,7 +204,7 @@ export function App() {
     }
     if (crestClicksRef.current.count >= 5) {
       crestClicksRef.current = { count: 0, lastAt: now };
-      triggerCelebration('Padayon, Iskolar ng Bayan!');
+      triggerCelebration(decodeCrestNote(), 'tribute');
     }
   };
 
@@ -204,7 +219,7 @@ export function App() {
   return (
     <div id="top" className="min-h-dvh flex flex-col overflow-x-clip">
       {paskoEnabled && <PaskoSnowfall />}
-      <CelebrationBurst burstKey={burstKey} message={burstMsg} />
+      <CelebrationBurst burstKey={burstKey} message={burstMsg} variant={burstVariant} />
 
       {paskoEnabled && !bannerDismissed && (
         <PaskoBanner

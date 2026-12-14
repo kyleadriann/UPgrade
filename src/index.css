@@ -429,6 +429,13 @@ dialog.modal-card[open] {
   white-space: nowrap;
 }
 
+.up-droplet-toast-tribute {
+  pointer-events: auto;
+  white-space: normal;
+  width: max-content;
+  max-width: min(30rem, calc(100vw - 2rem));
+}
+
 @keyframes up-droplet-pop-in {
   0% {
     transform: translate3d(-50%, 120px, 0) scaleX(0.32) scaleY(1.55);
