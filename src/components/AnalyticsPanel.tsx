@@ -1,12 +1,15 @@
 import { BarChart3, Layers } from 'lucide-react';
 import { useState } from 'react';
+import type { ActiveSeason } from '../config/seasonalConfig';
 import type { TranscriptSummary } from '../engine/types';
 import { formatGwa } from '../engine/upRules';
+import { FebFairBunting } from './FebFairBunting';
 import { PaskoGarland } from './PaskoGarland';
 
 interface AnalyticsPanelProps {
   summary: TranscriptSummary;
   paskoEnabled?: boolean;
+  activeSeason?: ActiveSeason;
   onSparkle?: () => void;
 }
 
@@ -20,8 +23,10 @@ const TARGET_LINES = [
 export function AnalyticsPanel({
   summary,
   paskoEnabled = false,
+  activeSeason,
   onSparkle,
 }: AnalyticsPanelProps) {
+  const season: ActiveSeason = activeSeason ?? (paskoEnabled ? 'pasko' : 'none');
   const { trendPoints, unitsByType } = summary;
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
@@ -88,7 +93,8 @@ export function AnalyticsPanel({
             Inverted scale (1.00 at top)
           </span>
         </div>
-        {paskoEnabled && <PaskoGarland bulbCount={12} onSparkle={onSparkle} />}
+        {season === 'pasko' && <PaskoGarland bulbCount={12} onSparkle={onSparkle} />}
+        {season === 'febfair' && <FebFairBunting pennantCount={12} onSparkle={onSparkle} />}
 
         <div className="p-5">
         {trendPoints.length === 0 ? (
@@ -297,7 +303,8 @@ export function AnalyticsPanel({
             {academicTotal}u acad · {nonGwaTotal}u non-GWA
           </span>
         </div>
-        {paskoEnabled && <PaskoGarland bulbCount={12} onSparkle={onSparkle} />}
+        {season === 'pasko' && <PaskoGarland bulbCount={12} onSparkle={onSparkle} />}
+        {season === 'febfair' && <FebFairBunting pennantCount={12} onSparkle={onSparkle} />}
 
         <div className="p-5">
         {totalUnits === 0 ? (

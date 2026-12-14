@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
+import { isDecemberDate } from '../config/seasonalConfig';
+
+export { isDecemberDate };
 
 const PASKO_STORAGE_KEY = 'upgrade:pasko:v1';
 const BANNER_DISMISSED_KEY = 'upgrade:pasko:banner-dismissed';
-
-export function isDecemberDate(date: Date = new Date()): boolean {
-  return date.getMonth() === 11;
-}
 
 function getInitialPaskoState(inDecember: boolean): boolean {
   if (!inDecember) return false;

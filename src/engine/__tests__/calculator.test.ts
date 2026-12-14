@@ -6,7 +6,13 @@ import {
 } from '../calculator';
 import type { TranscriptState } from '../types';
 import { formatGwa, getAcademicStanding, getMinRegularLoad } from '../upRules';
-import { isDecemberDate } from '../../hooks/usePaskoMode';
+import {
+  getCalendarSeason,
+  isDecemberDate,
+  isFebFairDate,
+  isValentinesDay,
+} from '../../config/seasonalConfig';
+import { isDecemberDate as isDecemberReexport } from '../../hooks/usePaskoMode';
 
 function makeBaseState(semesters: TranscriptState['semesters'], whatIfEnabled = false): TranscriptState {
   return {
@@ -28,13 +34,13 @@ describe('Academic Standing boundary rules', () => {
     expect(getAcademicStanding(1.7501)).toBe('Honor Roll');
     expect(getAcademicStanding(2.0)).toBe('Honor Roll');
     expect(getAcademicStanding(2.0001)).toBe('Good Standing');
-    expect(getAcademicStanding(3.0)).toBe('Good Standing');
-    expect(getAcademicStanding(3.0001)).toBe('Needs Improvement');
-    expect(getAcademicStanding(null)).toBeNull();
     expect(formatGwa(1.0)).toBe('1.00');
     expect(formatGwa(1.46875)).toBe('1.47');
     expect(formatGwa(1.4272)).toBe('1.43');
     expect(formatGwa(null)).toBe('—');
+    expect(getAcademicStanding(3.0)).toBe('Good Standing');
+    expect(getAcademicStanding(3.0001)).toBe('Needs Improvement');
+    expect(getAcademicStanding(null)).toBeNull();
   });
 
   it('applies OVPAA Memo 2022-09 12-unit regular load for AY 2020-2021 and 2021-2022', () => {
@@ -276,13 +282,33 @@ describe('Planned-Course Target Grade Solver', () => {
   });
 });
 
-describe('December-only Pasko mode date gate', () => {
+describe('Seasonal date gates (Pasko & Feb Fair)', () => {
   it('enables Pasko only during December and removes it in all other months', () => {
     expect(isDecemberDate(new Date(2026, 11, 1))).toBe(true);
     expect(isDecemberDate(new Date(2026, 11, 13))).toBe(true);
     expect(isDecemberDate(new Date(2026, 11, 31))).toBe(true);
+    expect(isDecemberReexport(new Date(2026, 11, 14))).toBe(true);
     expect(isDecemberDate(new Date(2027, 0, 1))).toBe(false);
     expect(isDecemberDate(new Date(2026, 10, 30))).toBe(false);
     expect(isDecemberDate(new Date(2027, 5, 15))).toBe(false);
+  });
+
+  it('activates Feb Fair only during Feb 8–16 and flags Feb 14 as Valentine’s Day', () => {
+    expect(isFebFairDate(new Date(2027, 1, 7))).toBe(false);
+    expect(isFebFairDate(new Date(2027, 1, 8))).toBe(true);
+    expect(isFebFairDate(new Date(2027, 1, 14))).toBe(true);
+    expect(isFebFairDate(new Date(2027, 1, 16))).toBe(true);
+    expect(isFebFairDate(new Date(2027, 1, 17))).toBe(false);
+    expect(isFebFairDate(new Date(2027, 2, 14))).toBe(false);
+
+    expect(isValentinesDay(new Date(2027, 1, 14))).toBe(true);
+    expect(isValentinesDay(new Date(2027, 1, 13))).toBe(false);
+
+    expect(getCalendarSeason(new Date(2026, 11, 14))).toBe('pasko');
+    expect(getCalendarSeason(new Date(2027, 1, 8))).toBe('febfair');
+    expect(getCalendarSeason(new Date(2027, 1, 14))).toBe('febfair');
+    expect(getCalendarSeason(new Date(2027, 1, 16))).toBe('febfair');
+    expect(getCalendarSeason(new Date(2027, 1, 17))).toBe('none');
+    expect(getCalendarSeason(new Date(2027, 5, 15))).toBe('none');
   });
 });

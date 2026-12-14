@@ -14,7 +14,9 @@ import type {
   TermType,
 } from '../engine/types';
 import { ACADEMIC_YEARS, TERMS, formatGwa } from '../engine/upRules';
+import type { ActiveSeason } from '../config/seasonalConfig';
 import { CourseMobileRow, CourseRow } from './CourseRow';
+import { FebFairBunting } from './FebFairBunting';
 import { PaskoGarland } from './PaskoGarland';
 import { StandingBadge } from './StandingBadge';
 
@@ -26,6 +28,7 @@ interface SemesterCardProps {
   whatIfEnabled: boolean;
   isDense?: boolean;
   paskoEnabled?: boolean;
+  activeSeason?: ActiveSeason;
   collapsed: boolean;
   onToggleCollapse: () => void;
   onSparkle?: () => void;
@@ -50,6 +53,7 @@ export function SemesterCard({
   whatIfEnabled,
   isDense = false,
   paskoEnabled = false,
+  activeSeason,
   collapsed,
   onToggleCollapse,
   onSparkle,
@@ -62,6 +66,7 @@ export function SemesterCard({
   onDeleteCourse,
   onMoveCourse,
 }: SemesterCardProps) {
+  const season: ActiveSeason = activeSeason ?? (paskoEnabled ? 'pasko' : 'none');
   const [newlyAddedCourseId, setNewlyAddedCourseId] = useState<string | null>(null);
   const [dragOverRowIdx, setDragOverRowIdx] = useState<number | null>(null);
   const [isCardDropActive, setIsCardDropActive] = useState(false);
@@ -271,8 +276,9 @@ export function SemesterCard({
         </div>
       </div>
 
-      {/* Interactive Festive Garland */}
-      {paskoEnabled && <PaskoGarland bulbCount={16} onSparkle={onSparkle} />}
+      {/* Interactive Seasonal Garland / Bunting */}
+      {season === 'pasko' && <PaskoGarland bulbCount={16} onSparkle={onSparkle} />}
+      {season === 'febfair' && <FebFairBunting pennantCount={16} onSparkle={onSparkle} />}
 
       {/* Notices (Underload / INC / 4.00 or 5.00) */}
       {!collapsed &&

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 interface CelebrationBurstProps {
   burstKey: number;
   message?: string | null;
-  variant?: 'default' | 'tribute';
+  variant?: 'default' | 'tribute' | 'febfair';
 }
 
 type ToastPhase = 'idle' | 'entering' | 'exiting';
@@ -20,12 +20,23 @@ interface Particle {
   swayFreq: number;
   size: number;
   color: string;
-  kind: 'confetti' | 'sunflower';
+  kind: 'confetti' | 'sunflower' | 'heart';
   life: number;
   maxLife: number;
 }
 
 const CONFETTI_COLORS = ['#7B1113', '#014421', '#F3AA2C', '#ffffff', '#B43C25'];
+const FEBFAIR_COLORS = ['#7B1113', '#FB7185', '#F43F5E', '#F3AA2C', '#014421', '#fde68a'];
+
+function drawHeart(ctx: CanvasRenderingContext2D, size: number, color: string) {
+  const s = size * 0.65;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.4);
+  ctx.bezierCurveTo(-s * 1.15, -s * 0.35, -s * 0.55, -s * 1.2, 0, -s * 0.45);
+  ctx.bezierCurveTo(s * 0.55, -s * 1.2, s * 1.15, -s * 0.35, 0, s * 0.4);
+  ctx.fill();
+}
 
 function drawSunflower(ctx: CanvasRenderingContext2D, size: number) {
   const petals = 8;
@@ -102,12 +113,23 @@ export function CelebrationBurst({
       const originY = pillRect ? pillRect.top + 2 : h - 68;
 
       const gravity = 0.34;
+      const isFebFair = variant === 'febfair';
+      const palette = isFebFair ? FEBFAIR_COLORS : CONFETTI_COLORS;
       const particleCount = isTribute ? 96 : 84;
       const particles: Particle[] = Array.from({ length: particleCount }, (_, i) => {
         // Fan upward between roughly -128deg and -52deg centered at -90deg (straight up)
         const spreadAngle = -Math.PI / 2 + (Math.random() - 0.5) * 0.92;
         const targetRise = Math.max(180, h * (0.56 + Math.random() * 0.16));
         const speed = Math.sqrt(2 * gravity * targetRise);
+        const kind: Particle['kind'] = isFebFair
+          ? i % 9 === 0
+            ? 'sunflower'
+            : i % 5 === 0
+              ? 'heart'
+              : 'confetti'
+          : i % 6 === 0
+            ? 'sunflower'
+            : 'confetti';
         return {
           x: baseLeft + Math.random() * spawnWidth,
           y: originY,
@@ -117,9 +139,12 @@ export function CelebrationBurst({
           vRot: (Math.random() - 0.5) * 0.22,
           swayPhase: Math.random() * Math.PI * 2,
           swayFreq: 0.08 + Math.random() * 0.07,
-          size: i % 6 === 0 ? 10 + Math.random() * 4 : 6 + Math.random() * 5.5,
-          color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-          kind: i % 6 === 0 ? 'sunflower' : 'confetti',
+          size:
+            kind === 'sunflower' || kind === 'heart'
+              ? 10 + Math.random() * 4
+              : 6 + Math.random() * 5.5,
+          color: palette[i % palette.length],
+          kind,
           life: 0,
           maxLife: 135 + Math.random() * 45,
         };
@@ -153,6 +178,8 @@ export function CelebrationBurst({
           ctx.rotate(p.rot);
           if (p.kind === 'sunflower') {
             drawSunflower(ctx, p.size);
+          } else if (p.kind === 'heart') {
+            drawHeart(ctx, p.size, p.color);
           } else {
             ctx.fillStyle = p.color;
             ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.58);
@@ -198,6 +225,7 @@ export function CelebrationBurst({
   }, [burstKey, variant]);
 
   const isTribute = variant === 'tribute';
+  const isFebFair = variant === 'febfair';
 
   return (
     <>
@@ -244,10 +272,18 @@ export function CelebrationBurst({
             className={`up-droplet-toast rounded-full border px-4 py-2 text-xs font-bold text-white shadow-lg ${
               phase === 'exiting' ? 'up-droplet-exit' : 'up-droplet-enter'
             }`}
-            style={{
-              backgroundColor: 'var(--up-green-solid)',
-              borderColor: '#F3AA2C',
-            }}
+            style={
+              isFebFair
+                ? {
+                    background:
+                      'linear-gradient(90deg, #7B1113 0%, #9f1239 100%)',
+                    borderColor: '#FB7185',
+                  }
+                : {
+                    backgroundColor: 'var(--up-green-solid)',
+                    borderColor: '#F3AA2C',
+                  }
+            }
           >
             {message}
           </div>

@@ -417,6 +417,76 @@ dialog.modal-card[open] {
   );
 }
 
+/* Midnight Freedom Park — Feb Fair sa Elbi Mode styles */
+@keyframes febfair-float-up {
+  0% {
+    transform: translate3d(0, 8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(var(--febfair-drift, 16px), -108vh, 0) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+.febfair-sparkle {
+  position: fixed;
+  bottom: -5vh;
+  color: light-dark(rgba(159, 18, 57, 0.28), rgba(251, 113, 133, 0.55));
+  pointer-events: none;
+  user-select: none;
+  animation: febfair-float-up var(--febfair-dur, 14s) linear infinite;
+  animation-delay: var(--febfair-delay, 0s);
+}
+
+@keyframes febfair-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg) scale(0.97);
+    opacity: 0.88;
+  }
+  50% {
+    transform: rotate(3deg) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes febfair-flag-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  40% {
+    transform: scale(1.55) rotate(-10deg);
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.febfair-flag {
+  transform-origin: center top;
+  animation: febfair-sway var(--flag-dur, 2.4s) ease-in-out infinite;
+  animation-delay: var(--flag-delay, 0s);
+}
+
+.febfair-flag-spark {
+  animation: febfair-flag-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) 1 !important;
+}
+
+:root[data-season='febfair'] .pasko-card {
+  box-shadow: light-dark(
+    0 4px 18px -4px rgba(123, 17, 19, 0.14), 0 0 0 1px rgba(251, 113, 133, 0.26),
+    0 8px 24px -4px rgba(0, 0, 0, 0.52), 0 0 20px -6px rgba(251, 113, 133, 0.22)
+  );
+}
+
 /* Reverse water-drop celebration pill + mirror droplet exit */
 .up-droplet-toast {
   position: fixed;
@@ -493,10 +563,13 @@ dialog.modal-card[open] {
 
 @media (prefers-reduced-motion: reduce) {
   .pasko-snowflake,
-  .pasko-bulb {
+  .pasko-bulb,
+  .febfair-sparkle,
+  .febfair-flag {
     animation: none;
   }
-  .pasko-snowflake {
+  .pasko-snowflake,
+  .febfair-sparkle {
     display: none;
   }
   .up-droplet-enter,

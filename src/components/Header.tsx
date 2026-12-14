@@ -3,12 +3,14 @@ import {
   Check,
   FileUp,
   FlaskConical,
+  Heart,
   Moon,
   RotateCcw,
   Share2,
   Sparkles,
   Sun,
 } from 'lucide-react';
+import type { ActiveSeason } from '../config/seasonalConfig';
 import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
@@ -22,9 +24,9 @@ interface HeaderProps {
   onOpenImportExport: () => void;
   onOpenReference: () => void;
   onOpenShareCard: () => void;
-  isDecember: boolean;
-  paskoEnabled: boolean;
-  onTogglePasko: () => void;
+  availableSeason: ActiveSeason;
+  seasonEnabled: boolean;
+  onToggleSeason: () => void;
   onCrestClick: () => void;
   hasSemesters: boolean;
 }
@@ -40,9 +42,9 @@ export function Header({
   onOpenImportExport,
   onOpenReference,
   onOpenShareCard,
-  isDecember,
-  paskoEnabled,
-  onTogglePasko,
+  availableSeason,
+  seasonEnabled,
+  onToggleSeason,
   onCrestClick,
   hasSemesters,
 }: HeaderProps) {
@@ -59,7 +61,7 @@ export function Header({
           <a href="#top" className="focus-visible:rounded-md" aria-label="UPgrade home">
             <BrandLogo
               size="sm"
-              paskoEnabled={paskoEnabled}
+              activeSeason={seasonEnabled ? availableSeason : 'none'}
               onCrestClick={onCrestClick}
             />
           </a>
@@ -188,27 +190,43 @@ export function Header({
             <span>UP Rules &amp; Standing</span>
           </button>
 
-          {isDecember && (
+          {availableSeason !== 'none' && (
             <button
               type="button"
-              onClick={onTogglePasko}
-              aria-pressed={paskoEnabled}
+              onClick={onToggleSeason}
+              aria-pressed={seasonEnabled}
               aria-label={
-                paskoEnabled ? 'Turn off Pasko sa Elbi Mode' : 'Turn on Pasko sa Elbi Mode'
+                availableSeason === 'febfair'
+                  ? seasonEnabled
+                    ? 'Turn off Feb Fair sa Elbi Mode'
+                    : 'Turn on Feb Fair sa Elbi Mode'
+                  : seasonEnabled
+                    ? 'Turn off Pasko sa Elbi Mode'
+                    : 'Turn on Pasko sa Elbi Mode'
               }
               title={
-                paskoEnabled
-                  ? 'Pasko sa Elbi Mode: ON (Click to toggle)'
-                  : 'Turn on Pasko sa Elbi Mode'
+                availableSeason === 'febfair'
+                  ? seasonEnabled
+                    ? 'Feb Fair sa Elbi Mode: ON (Click to toggle)'
+                    : 'Turn on Feb Fair sa Elbi Mode'
+                  : seasonEnabled
+                    ? 'Pasko sa Elbi Mode: ON (Click to toggle)'
+                    : 'Turn on Pasko sa Elbi Mode'
               }
               className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition-colors"
               style={
-                paskoEnabled
-                  ? {
-                      backgroundColor: '#F3AA2C',
-                      borderColor: '#d99116',
-                      color: '#000000',
-                    }
+                seasonEnabled
+                  ? availableSeason === 'febfair'
+                    ? {
+                        backgroundColor: '#FB7185',
+                        borderColor: '#e11d48',
+                        color: '#1a0b12',
+                      }
+                    : {
+                        backgroundColor: '#F3AA2C',
+                        borderColor: '#d99116',
+                        color: '#000000',
+                      }
                   : {
                       backgroundColor: 'var(--bg-surface-muted)',
                       borderColor: 'var(--border-subtle)',
@@ -216,8 +234,20 @@ export function Header({
                     }
               }
             >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline">Pasko</span>
+              {availableSeason === 'febfair' ? (
+                <>
+                  <Heart
+                    className={`h-3.5 w-3.5 ${seasonEnabled ? 'fill-current' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span className="hidden xl:inline">Feb Fair</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden xl:inline">Pasko</span>
+                </>
+              )}
             </button>
           )}
 

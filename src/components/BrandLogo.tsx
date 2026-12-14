@@ -1,15 +1,20 @@
+import type { ActiveSeason } from '../config/seasonalConfig';
+
 interface BrandLogoProps {
   size?: 'sm' | 'lg';
   paskoEnabled?: boolean;
+  activeSeason?: ActiveSeason;
   onCrestClick?: () => void;
 }
 
 export function BrandLogo({
   size = 'sm',
   paskoEnabled = false,
+  activeSeason,
   onCrestClick,
 }: BrandLogoProps) {
   const isLg = size === 'lg';
+  const season: ActiveSeason = activeSeason ?? (paskoEnabled ? 'pasko' : 'none');
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
       <svg
@@ -48,7 +53,7 @@ export function BrandLogo({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {paskoEnabled && (
+        {season === 'pasko' && (
           <g>
             {/* Festive Pasko Santa Hat & Gold Parol Star */}
             <path
@@ -72,6 +77,22 @@ export function BrandLogo({
             <circle cx="29" cy="4" r="4" fill="#F3AA2C" />
             <path
               d="M54 5L55.5 8.5L59 10L55.5 11.5L54 15L52.5 11.5L49 10L52.5 8.5L54 5Z"
+              fill="#F3AA2C"
+            />
+          </g>
+        )}
+        {season === 'febfair' && (
+          <g>
+            {/* Midnight Freedom Park rose heart & festival sparkle */}
+            <path
+              d="M49 17.5C49 17.5 41.5 12.6 41.5 7.9C41.5 5.4 43.4 3.5 45.7 3.5C47.2 3.5 48.3 4.3 49 5.5C49.7 4.3 50.8 3.5 52.3 3.5C54.6 3.5 56.5 5.4 56.5 7.9C56.5 12.6 49 17.5 49 17.5Z"
+              fill="#FB7185"
+              stroke="#FAF9F7"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M11 3L12.3 6.2L15.5 7.5L12.3 8.8L11 12L9.7 8.8L6.5 7.5L9.7 6.2L11 3Z"
               fill="#F3AA2C"
             />
           </g>

@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ActiveSeason, FEB_FAIR_CONFIG } from '../config/seasonalConfig';
 import type { Semester, TranscriptState, TranscriptSummary } from '../engine/types';
 import {
   COURSE_TYPES,
@@ -23,13 +24,23 @@ interface ShareCardModalProps {
   onClose: () => void;
   state: TranscriptState;
   summary: TranscriptSummary;
-  isDecember: boolean;
-  defaultPasko: boolean;
+  availableSeason: ActiveSeason;
+  defaultSeasonActive: boolean;
 }
 
 type CardMode = 'overall' | 'semester';
 type CardFormat = 'story' | 'square';
-type CardTheme = 'light' | 'dark' | 'pasko';
+type CardTheme = 'light' | 'dark' | 'pasko' | 'febfair';
+
+function getDefaultCardTheme(
+  availableSeason: ActiveSeason,
+  defaultSeasonActive: boolean
+): CardTheme {
+  if (!defaultSeasonActive) return 'light';
+  if (availableSeason === 'pasko') return 'pasko';
+  if (availableSeason === 'febfair') return 'febfair';
+  return 'light';
+}
 
 interface CardSections {
   showGrade: boolean;
@@ -200,6 +211,7 @@ function drawPosterBackdrop(
   ctx.save();
 
   // 1. Ambient UP radial spotlight glow
+  const isFebFair = theme === 'febfair';
   const mainRadius = isStory ? 520 : 420;
   const emeraldGlow = ctx.createRadialGradient(
     centerX - 90,
@@ -211,7 +223,11 @@ function drawPosterBackdrop(
   );
   emeraldGlow.addColorStop(
     0,
-    isDark ? 'rgba(1, 68, 33, 0.38)' : 'rgba(1, 68, 33, 0.065)'
+    isFebFair
+      ? 'rgba(244, 63, 94, 0.24)'
+      : isDark
+        ? 'rgba(1, 68, 33, 0.38)'
+        : 'rgba(1, 68, 33, 0.065)'
   );
   emeraldGlow.addColorStop(1, 'rgba(1, 68, 33, 0)');
   ctx.fillStyle = emeraldGlow;
@@ -227,7 +243,11 @@ function drawPosterBackdrop(
   );
   maroonGlow.addColorStop(
     0,
-    isDark ? 'rgba(123, 17, 19, 0.30)' : 'rgba(123, 17, 19, 0.055)'
+    isFebFair
+      ? 'rgba(123, 17, 19, 0.34)'
+      : isDark
+        ? 'rgba(123, 17, 19, 0.30)'
+        : 'rgba(123, 17, 19, 0.055)'
   );
   maroonGlow.addColorStop(1, 'rgba(123, 17, 19, 0)');
   ctx.fillStyle = maroonGlow;
@@ -243,22 +263,35 @@ function drawPosterBackdrop(
   );
   goldCore.addColorStop(
     0,
-    isDark ? 'rgba(243, 170, 44, 0.09)' : 'rgba(243, 170, 44, 0.075)'
+    isFebFair
+      ? 'rgba(243, 170, 44, 0.11)'
+      : isDark
+        ? 'rgba(243, 170, 44, 0.09)'
+        : 'rgba(243, 170, 44, 0.075)'
   );
   goldCore.addColorStop(1, 'rgba(243, 170, 44, 0)');
   ctx.fillStyle = goldCore;
   ctx.fillRect(padX, topY - 40, cardW, bottomY - topY + 80);
 
-  // 2. Soft Pasko bokeh accents inside card margins
-  if (theme === 'pasko') {
-    const orbs = [
-      { dx: -340, dy: -360, r: 46, c: 'rgba(243, 170, 44, 0.11)' },
-      { dx: 350, dy: -290, r: 34, c: 'rgba(74, 222, 128, 0.09)' },
-      { dx: -310, dy: 340, r: 54, c: 'rgba(239, 68, 68, 0.08)' },
-      { dx: 330, dy: 310, r: 42, c: 'rgba(243, 170, 44, 0.10)' },
-      { dx: 240, dy: -390, r: 22, c: 'rgba(255, 247, 214, 0.12)' },
-      { dx: -250, dy: 420, r: 24, c: 'rgba(74, 222, 128, 0.10)' },
-    ];
+  // 2. Soft Pasko / Feb Fair bokeh accents inside card margins
+  if (theme === 'pasko' || isFebFair) {
+    const orbs = isFebFair
+      ? [
+          { dx: -340, dy: -360, r: 46, c: 'rgba(251, 113, 133, 0.12)' },
+          { dx: 350, dy: -290, r: 34, c: 'rgba(243, 170, 44, 0.11)' },
+          { dx: -310, dy: 340, r: 54, c: 'rgba(225, 29, 72, 0.10)' },
+          { dx: 330, dy: 310, r: 42, c: 'rgba(52, 211, 153, 0.08)' },
+          { dx: 240, dy: -390, r: 22, c: 'rgba(253, 230, 138, 0.12)' },
+          { dx: -250, dy: 420, r: 24, c: 'rgba(251, 113, 133, 0.11)' },
+        ]
+      : [
+          { dx: -340, dy: -360, r: 46, c: 'rgba(243, 170, 44, 0.11)' },
+          { dx: 350, dy: -290, r: 34, c: 'rgba(74, 222, 128, 0.09)' },
+          { dx: -310, dy: 340, r: 54, c: 'rgba(239, 68, 68, 0.08)' },
+          { dx: 330, dy: 310, r: 42, c: 'rgba(243, 170, 44, 0.10)' },
+          { dx: 240, dy: -390, r: 22, c: 'rgba(255, 247, 214, 0.12)' },
+          { dx: -250, dy: 420, r: 24, c: 'rgba(74, 222, 128, 0.10)' },
+        ];
     orbs.forEach((o) => {
       ctx.fillStyle = o.c;
       ctx.beginPath();
@@ -335,8 +368,8 @@ export function ShareCardModal({
   onClose,
   state,
   summary,
-  isDecember,
-  defaultPasko,
+  availableSeason,
+  defaultSeasonActive,
 }: ShareCardModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -353,8 +386,8 @@ export function ShareCardModal({
   const [cardMode, setCardMode] = useState<CardMode>('overall');
   const [selectedSemId, setSelectedSemId] = useState<string>('');
   const [format, setFormat] = useState<CardFormat>('story');
-  const [theme, setTheme] = useState<CardTheme>(
-    isDecember && defaultPasko ? 'pasko' : 'light'
+  const [theme, setTheme] = useState<CardTheme>(() =>
+    getDefaultCardTheme(availableSeason, defaultSeasonActive)
   );
   const [programLine, setProgramLine] = useState('University of the Philippines');
   const [sections, setSections] = useState<CardSections>(DEFAULT_SECTIONS);
@@ -362,13 +395,13 @@ export function ShareCardModal({
 
   useEffect(() => {
     if (isOpen) {
-      setTheme(isDecember && defaultPasko ? 'pasko' : 'light');
+      setTheme(getDefaultCardTheme(availableSeason, defaultSeasonActive));
       setSelectedSemId((prev) =>
         orderedSemesters.some((s) => s.id === prev) ? prev : defaultSemId
       );
       setStatusMsg(null);
     }
-  }, [isOpen, isDecember, defaultPasko, orderedSemesters, defaultSemId]);
+  }, [isOpen, availableSeason, defaultSeasonActive, orderedSemesters, defaultSemId]);
 
   const activeSemester: Semester | undefined =
     orderedSemesters.find((s) => s.id === selectedSemId) ?? orderedSemesters[0];
@@ -390,23 +423,50 @@ export function ShareCardModal({
     canvas.width = width;
     canvas.height = height;
 
-    const isDark = theme === 'dark' || theme === 'pasko';
+    const isDark = theme === 'dark' || theme === 'pasko' || theme === 'febfair';
     const bgCanvas =
-      theme === 'pasko' ? '#0e1913' : theme === 'dark' ? '#121316' : '#FAF9F7';
+      theme === 'febfair'
+        ? '#110d1a'
+        : theme === 'pasko'
+          ? '#0e1913'
+          : theme === 'dark'
+            ? '#121316'
+            : '#FAF9F7';
     const cardBg =
-      theme === 'pasko' ? '#16241c' : theme === 'dark' ? '#1b1d22' : '#ffffff';
+      theme === 'febfair'
+        ? '#191426'
+        : theme === 'pasko'
+          ? '#16241c'
+          : theme === 'dark'
+            ? '#1b1d22'
+            : '#ffffff';
     const cardMuted =
-      theme === 'pasko' ? '#1e3026' : theme === 'dark' ? '#23262d' : '#f4f2ee';
+      theme === 'febfair'
+        ? '#231c34'
+        : theme === 'pasko'
+          ? '#1e3026'
+          : theme === 'dark'
+            ? '#23262d'
+            : '#f4f2ee';
     const textPrimary = isDark ? '#f3f1ed' : '#111111';
     const textSecondary = isDark ? '#b5b2ab' : '#4a4742';
-    const borderCol = isDark ? 'rgba(255,255,255,0.14)' : '#e3dfd8';
+    const borderCol =
+      theme === 'febfair'
+        ? 'rgba(251, 113, 133, 0.22)'
+        : isDark
+          ? 'rgba(255,255,255,0.14)'
+          : '#e3dfd8';
 
     ctx.fillStyle = bgCanvas;
     ctx.fillRect(0, 0, width, height);
 
-    if (theme === 'pasko') {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    if (theme === 'pasko' || theme === 'febfair') {
+      const dotColors =
+        theme === 'febfair'
+          ? ['rgba(251, 113, 133, 0.30)', 'rgba(243, 170, 44, 0.28)', 'rgba(255, 255, 255, 0.24)']
+          : ['rgba(255, 255, 255, 0.25)'];
       for (let i = 0; i < 48; i++) {
+        ctx.fillStyle = dotColors[i % dotColors.length];
         const sx = ((i * 193) % 980) + 50;
         const sy = ((i * 271) % (height - 100)) + 50;
         const sr = (i % 3) + 2;
@@ -427,7 +487,12 @@ export function ShareCardModal({
     ctx.fillStyle = cardBg;
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = theme === 'pasko' ? 'rgba(243, 170, 44, 0.45)' : borderCol;
+    ctx.strokeStyle =
+      theme === 'febfair'
+        ? 'rgba(251, 113, 133, 0.48)'
+        : theme === 'pasko'
+          ? 'rgba(243, 170, 44, 0.45)'
+          : borderCol;
     ctx.stroke();
     ctx.clip();
 
@@ -446,6 +511,31 @@ export function ShareCardModal({
         ctx.beginPath();
         ctx.arc(bx, by, 7, 0, Math.PI * 2);
         ctx.fill();
+      }
+    } else if (theme === 'febfair') {
+      const pennantColors = ['#FB7185', '#F3AA2C', '#9f1239', '#34d399', '#fde68a'];
+      const flagCount = 18;
+      // Thin golden string across bottom of header bar
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.42)';
+      ctx.fillRect(padX, padY + barH - 2, cardW, 2);
+      for (let i = 0; i < flagCount; i++) {
+        const fx = padX + 42 + (i * (cardW - 84)) / (flagCount - 1);
+        const fy = padY + barH - 1;
+        const col = pennantColors[i % pennantColors.length];
+        if (i % 3 === 1) {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(fx, fy + 5, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.moveTo(fx - 11, fy);
+          ctx.lineTo(fx + 11, fy);
+          ctx.lineTo(fx, fy + 16);
+          ctx.closePath();
+          ctx.fill();
+        }
       }
     } else {
       ctx.fillStyle = '#7B1113';
@@ -468,13 +558,15 @@ export function ShareCardModal({
 
     // Header right text
     const headerTopText =
-      theme === 'pasko'
-        ? 'MALIGAYANG PASKO!'
-        : cardMode === 'semester' && activeSemester
-          ? `AY ${activeSemester.academicYear} · ${activeSemester.term.toUpperCase()}`
-          : 'ACADEMIC SUMMARY';
+      theme === 'febfair'
+        ? FEB_FAIR_CONFIG.themeTitlePlaceholder.toUpperCase()
+        : theme === 'pasko'
+          ? 'MALIGAYANG PASKO!'
+          : cardMode === 'semester' && activeSemester
+            ? `AY ${activeSemester.academicYear} · ${activeSemester.term.toUpperCase()}`
+            : 'ACADEMIC SUMMARY';
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#F3AA2C';
+    ctx.fillStyle = theme === 'febfair' ? '#FB7185' : '#F3AA2C';
     drawFittedText(
       ctx,
       headerTopText,
@@ -1464,17 +1556,17 @@ export function ShareCardModal({
                 <span className="mb-1.5 block text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
                   Card Style
                 </span>
-                <div className={`grid gap-1.5 ${isDecember ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                  {(isDecember
-                    ? ([
-                        { key: 'light', label: 'UP Classic' },
-                        { key: 'dark', label: 'UP Dark' },
-                        { key: 'pasko', label: 'Pasko' },
-                      ] as const)
-                    : ([
-                        { key: 'light', label: 'UP Classic' },
-                        { key: 'dark', label: 'UP Dark' },
-                      ] as const)
+                <div className={`grid gap-1.5 ${availableSeason !== 'none' ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                  {(
+                    [
+                      { key: 'light', label: 'UP Classic' },
+                      { key: 'dark', label: 'UP Dark' },
+                      ...(availableSeason === 'pasko'
+                        ? [{ key: 'pasko', label: 'Pasko' } as const]
+                        : availableSeason === 'febfair'
+                          ? [{ key: 'febfair', label: 'Feb Fair' } as const]
+                          : []),
+                    ] as const
                   ).map((opt) => (
                     <button
                       key={opt.key}
@@ -1483,11 +1575,17 @@ export function ShareCardModal({
                       className="cursor-pointer rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors"
                       style={
                         theme === opt.key
-                          ? {
-                              backgroundColor: 'var(--up-green-solid)',
-                              borderColor: 'var(--up-green-solid)',
-                              color: '#ffffff',
-                            }
+                          ? opt.key === 'febfair'
+                            ? {
+                                backgroundColor: '#9f1239',
+                                borderColor: '#FB7185',
+                                color: '#ffffff',
+                              }
+                            : {
+                                backgroundColor: 'var(--up-green-solid)',
+                                borderColor: 'var(--up-green-solid)',
+                                color: '#ffffff',
+                              }
                           : {
                               backgroundColor: 'var(--bg-surface-muted)',
                               borderColor: 'var(--border-subtle)',

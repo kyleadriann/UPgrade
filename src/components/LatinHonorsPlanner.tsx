@@ -1,8 +1,10 @@
 import { AlertTriangle, Award, CheckCircle2, HelpCircle, Target, XCircle } from 'lucide-react';
 import { useState } from 'react';
+import type { ActiveSeason } from '../config/seasonalConfig';
 import { computeLatinHonorsPlan, solvePlannedCourseTarget } from '../engine/calculator';
 import type { GradeValue, LatinHonorTierResult, TranscriptState, TranscriptSummary } from '../engine/types';
 import { PASSING_NUMERICAL_GRADES, formatGwa } from '../engine/upRules';
+import { FebFairBunting } from './FebFairBunting';
 import { PaskoGarland } from './PaskoGarland';
 import { SablayProgressBar } from './SablayProgressBar';
 
@@ -11,6 +13,7 @@ interface LatinHonorsPlannerProps {
   summary: TranscriptSummary;
   whatIfOverrides?: Record<string, GradeValue>;
   paskoEnabled?: boolean;
+  activeSeason?: ActiveSeason;
   onSparkle?: () => void;
   onUpdateSettings: (
     patch: Partial<
@@ -95,10 +98,12 @@ export function LatinHonorsPlanner({
   summary,
   whatIfOverrides,
   paskoEnabled = false,
+  activeSeason,
   onSparkle,
   onUpdateSettings,
   onJumpToUnderload,
 }: LatinHonorsPlannerProps) {
+  const season: ActiveSeason = activeSeason ?? (paskoEnabled ? 'pasko' : 'none');
   const { active, underloadedSemesters, orderedSemesters } = summary;
   const computedRemaining = Math.max(0, state.totalCurriculumUnits - active.cwagUnits);
 
@@ -151,7 +156,8 @@ export function LatinHonorsPlanner({
           Find the exact average grade needed across your remaining academic units.
         </p>
       </div>
-      {paskoEnabled && <PaskoGarland bulbCount={12} onSparkle={onSparkle} />}
+      {season === 'pasko' && <PaskoGarland bulbCount={12} onSparkle={onSparkle} />}
+      {season === 'febfair' && <FebFairBunting pennantCount={12} onSparkle={onSparkle} />}
 
       <div className="p-5">
       <SablayProgressBar

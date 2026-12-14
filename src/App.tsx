@@ -13,6 +13,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnalyticsPanel } from './components/AnalyticsPanel';
 import { CelebrationBurst } from './components/CelebrationBurst';
 import { EmptyState } from './components/EmptyState';
+import { FebFairAmbience } from './components/FebFairAmbience';
+import { FebFairBanner } from './components/FebFairBanner';
 import { Header } from './components/Header';
 import { ImportExportModal } from './components/ImportExportModal';
 import { LatinHonorsPlanner } from './components/LatinHonorsPlanner';
@@ -23,7 +25,7 @@ import { SemesterCard } from './components/SemesterCard';
 import { ShareCardModal } from './components/ShareCardModal';
 import { StickySummaryHud } from './components/StickySummaryHud';
 import { useColorScheme } from './hooks/useColorScheme';
-import { usePaskoMode } from './hooks/usePaskoMode';
+import { useSeasonalMode } from './hooks/useSeasonalMode';
 import { useTranscriptStore } from './state/useTranscriptStore';
 
 const DENSE_STORAGE_KEY = 'upgrade:dense:v1';
@@ -40,8 +42,17 @@ function decodeCrestNote(): string {
 
 export function App() {
   const { resolvedScheme, toggleScheme } = useColorScheme();
-  const { isDecember, paskoEnabled, togglePasko, bannerDismissed, dismissBanner } =
-    usePaskoMode();
+  const {
+    availableSeason,
+    activeSeason,
+    seasonEnabled,
+    paskoEnabled,
+    febFairEnabled,
+    isValentines,
+    toggleSeason,
+    bannerDismissed,
+    dismissBanner,
+  } = useSeasonalMode();
 
   const {
     state,
@@ -88,13 +99,13 @@ export function App() {
   // Celebration burst state & Easter egg click counter
   const [burstKey, setBurstKey] = useState(0);
   const [burstMsg, setBurstMsg] = useState<string | null>(null);
-  const [burstVariant, setBurstVariant] = useState<'default' | 'tribute'>('default');
+  const [burstVariant, setBurstVariant] = useState<'default' | 'tribute' | 'febfair'>('default');
   const crestClicksRef = useRef<{ count: number; lastAt: number }>({ count: 0, lastAt: 0 });
   const gradCelebratedRef = useRef<boolean>(false);
-  const paskoWelcomeFiredRef = useRef<boolean>(false);
+  const seasonWelcomeFiredRef = useRef<string | null>(null);
 
   const triggerCelebration = useCallback(
-    (message?: string, variant: 'default' | 'tribute' = 'default') => {
+    (message?: string, variant: 'default' | 'tribute' | 'febfair' = 'default') => {
       setBurstMsg(message ?? 'Padayon, Iskolar!');
       setBurstVariant(variant);
       setBurstKey((k) => k + 1);
@@ -102,17 +113,24 @@ export function App() {
     []
   );
 
-  // Automatically trigger "Maligayang Pasko, Iskolar!" reverse-droplet celebration
-  // every time a user opens the website throughout December (removed outside December).
+  // Automatically trigger seasonal reverse-droplet celebration once per session
+  // during active seasonal windows (December Pasko or mid-February Feb Fair).
   useEffect(() => {
-    if (paskoWelcomeFiredRef.current || !isDecember || !paskoEnabled) return;
+    if (activeSeason === 'none' || seasonWelcomeFiredRef.current === activeSeason) return;
     const timer = window.setTimeout(() => {
-      if (paskoWelcomeFiredRef.current) return;
-      paskoWelcomeFiredRef.current = true;
-      triggerCelebration('Maligayang Pasko, Iskolar!');
+      if (seasonWelcomeFiredRef.current === activeSeason) return;
+      seasonWelcomeFiredRef.current = activeSeason;
+      if (activeSeason === 'febfair') {
+        triggerCelebration(
+          isValentines ? "Happy Valentine's & Feb Fair, Iskolar!" : 'Happy Feb Fair, Iskolar!',
+          'febfair'
+        );
+      } else {
+        triggerCelebration('Maligayang Pasko, Iskolar!', 'default');
+      }
     }, 180);
     return () => window.clearTimeout(timer);
-  }, [isDecember, paskoEnabled, triggerCelebration]);
+  }, [activeSeason, isValentines, triggerCelebration]);
 
   const hasSemesters = summary.orderedSemesters.length > 0;
   const sablayTargetTotal = Math.max(1, state.totalCurriculumUnits);
@@ -219,11 +237,25 @@ export function App() {
   return (
     <div id="top" className="min-h-dvh flex flex-col overflow-x-clip">
       {paskoEnabled && <PaskoSnowfall />}
+      {febFairEnabled && <FebFairAmbience />}
       <CelebrationBurst burstKey={burstKey} message={burstMsg} variant={burstVariant} />
 
       {paskoEnabled && !bannerDismissed && (
         <PaskoBanner
-          onCelebrate={() => triggerCelebration('Maligayang Pasko, Iskolar!')}
+          onCelebrate={() => triggerCelebration('Maligayang Pasko, Iskolar!', 'default')}
+          onDismiss={dismissBanner}
+        />
+      )}
+
+      {febFairEnabled && !bannerDismissed && (
+        <FebFairBanner
+          isValentines={isValentines}
+          onCelebrate={() =>
+            triggerCelebration(
+              isValentines ? "Happy Valentine's & Feb Fair, Iskolar!" : 'Happy Feb Fair, Iskolar!',
+              'febfair'
+            )
+          }
           onDismiss={dismissBanner}
         />
       )}
@@ -239,9 +271,9 @@ export function App() {
         onOpenImportExport={() => setIsImportOpen(true)}
         onOpenReference={() => setIsReferenceOpen(true)}
         onOpenShareCard={() => setIsShareOpen(true)}
-        isDecember={isDecember}
-        paskoEnabled={paskoEnabled}
-        onTogglePasko={togglePasko}
+        availableSeason={availableSeason}
+        seasonEnabled={seasonEnabled}
+        onToggleSeason={toggleSeason}
         onCrestClick={handleCrestClick}
         hasSemesters={hasSemesters}
       />
@@ -254,7 +286,11 @@ export function App() {
           onJumpToUnderload={handleJumpToUnderload}
           onCelebrate={
             summary.active.cwag !== null
-              ? () => triggerCelebration('Padayon, Iskolar!')
+              ? () =>
+                  triggerCelebration(
+                    'Padayon, Iskolar!',
+                    febFairEnabled ? 'febfair' : 'default'
+                  )
               : undefined
           }
         />
@@ -466,7 +502,7 @@ export function App() {
                     summary={summary.semesterSummaries[semester.id]}
                     whatIfEnabled={state.whatIfEnabled}
                     isDense={isDense}
-                    paskoEnabled={paskoEnabled}
+                    activeSeason={activeSeason}
                     collapsed={Boolean(collapsedMap[semester.id])}
                     onToggleCollapse={() =>
                       setCollapsedMap((prev) => ({
@@ -494,13 +530,13 @@ export function App() {
                   state={state}
                   summary={summary}
                   whatIfOverrides={whatIfOverrides}
-                  paskoEnabled={paskoEnabled}
+                  activeSeason={activeSeason}
                   onUpdateSettings={updatePlannerSettings}
                   onJumpToUnderload={handleJumpToUnderload}
                 />
                 <AnalyticsPanel
                   summary={summary}
-                  paskoEnabled={paskoEnabled}
+                  activeSeason={activeSeason}
                 />
               </aside>
             </div>
@@ -549,8 +585,8 @@ export function App() {
         onClose={() => setIsShareOpen(false)}
         state={state}
         summary={summary}
-        isDecember={isDecember}
-        defaultPasko={paskoEnabled}
+        availableSeason={availableSeason}
+        defaultSeasonActive={seasonEnabled}
       />
     </div>
   );
