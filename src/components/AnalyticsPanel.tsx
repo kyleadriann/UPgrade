@@ -97,23 +97,29 @@ export function AnalyticsPanel({
           </p>
         ) : (
           <div className="relative">
-            {hoveredPoint && (
-              <div
-                className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-xs"
-                style={{
-                  backgroundColor: 'var(--bg-surface-muted)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-              >
-                <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                  {hoveredPoint.fullLabel}
-                  {hoveredPoint.isPlanned ? ' (Planned)' : ''}
+            <div
+              className="mb-2.5 flex h-9 items-center justify-between gap-2 overflow-hidden rounded-lg border px-3 text-xs"
+              style={{
+                backgroundColor: 'var(--bg-surface-muted)',
+                borderColor: hoveredPoint ? 'var(--border-strong)' : 'var(--border-subtle)',
+              }}
+            >
+              {hoveredPoint ? (
+                <>
+                  <span className="truncate font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    {hoveredPoint.fullLabel}
+                    {hoveredPoint.isPlanned ? ' (Planned)' : ''}
+                  </span>
+                  <span className="font-mono-num shrink-0 whitespace-nowrap font-bold" style={{ color: 'var(--up-maroon)' }}>
+                    {formatGwa(hoveredPoint.gwa)} · {hoveredPoint.standing ?? '—'} ({hoveredPoint.units}u)
+                  </span>
+                </>
+              ) : (
+                <span className="truncate" style={{ color: 'var(--text-muted)' }}>
+                  Hover or focus a point to inspect term details
                 </span>
-                <span className="font-mono-num font-bold" style={{ color: 'var(--up-maroon)' }}>
-                  {formatGwa(hoveredPoint.gwa)} · {hoveredPoint.standing ?? '—'} ({hoveredPoint.units}u)
-                </span>
-              </div>
-            )}
+              )}
+            </div>
 
             <svg
               viewBox={`0 0 ${width} ${height}`}
@@ -210,6 +216,7 @@ export function AnalyticsPanel({
                     onFocus={() => setHoveredIdx(idx)}
                     onBlur={() => setHoveredIdx(null)}
                   >
+                    <circle cx={cx} cy={cy} r={14} fill="transparent" />
                     <circle
                       cx={cx}
                       cy={cy}
