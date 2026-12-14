@@ -326,7 +326,7 @@ export function LatinHonorsPlanner({
                 backgroundColor: 'var(--bg-surface)',
               }}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
@@ -430,7 +430,7 @@ export function LatinHonorsPlanner({
                 borderColor: 'var(--border-subtle)',
               }}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <span style={{ color: 'var(--text-secondary)' }}>
                   Across {solver.plannedCourses.length} planned ({solver.totalPlannedUnits}u)
                 </span>
@@ -446,10 +446,10 @@ export function LatinHonorsPlanner({
                   }}
                 >
                   {solver.allCoursesStatus === 'out_of_reach'
-                    ? `Out of reach (${solver.allCoursesRequiredAvg?.toFixed(4)})`
+                    ? `Out of reach (${solver.allCoursesRequiredAvg?.toFixed(2)})`
                     : solver.allCoursesStatus === 'achieved'
                       ? 'Any passing grade (≤ 3.00)'
-                      : `Need ≤ ${solver.allCoursesRequiredAvg?.toFixed(4)} (${solver.allCoursesNearestUpGrade?.toFixed(2)} UP)`}
+                      : `Need ≤ ${solver.allCoursesRequiredAvg?.toFixed(2)} (${solver.allCoursesNearestUpGrade?.toFixed(2)} UP)`}
                 </span>
               </div>
             </div>
@@ -471,7 +471,7 @@ export function LatinHonorsPlanner({
                     aria-label="Course to isolate"
                     value={solver.focusResult.course.id}
                     onChange={(e) => setFocusCourseId(e.target.value)}
-                    className="up-select flex-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold"
+                    className="up-select min-w-0 flex-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold"
                   >
                     {solver.plannedCourses.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -496,7 +496,7 @@ export function LatinHonorsPlanner({
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px]">
                   <span style={{ color: 'var(--text-secondary)' }}>
                     Required in <strong>{solver.focusResult.course.code}</strong>:
                   </span>

@@ -40,8 +40,8 @@ export function AnalyticsPanel({
 
   const width = 520;
   const height = 220;
-  const padLeft = 42;
-  const padRight = 18;
+  const padLeft = 44;
+  const padRight = 26;
   const padTop = 18;
   const padBottom = 34;
   const innerW = width - padLeft - padRight;
@@ -206,6 +206,11 @@ export function AnalyticsPanel({
                 const cx = mapX(idx, trendPoints.length);
                 const cy = mapY(pt.gwa);
                 const isActive = hoveredIdx === idx;
+                const showXLabel =
+                  trendPoints.length <= 8 ||
+                  idx % 2 === 0 ||
+                  idx === trendPoints.length - 1 ||
+                  isActive;
                 return (
                   <g
                     key={pt.semesterId}
@@ -236,15 +241,17 @@ export function AnalyticsPanel({
                     >
                       {pt.gwa.toFixed(2)}
                     </text>
-                    <text
-                      x={cx}
-                      y={height - 8}
-                      textAnchor="middle"
-                      fontSize="10"
-                      fill="var(--text-muted)"
-                    >
-                      {pt.shortLabel}
-                    </text>
+                    {showXLabel && (
+                      <text
+                        x={cx}
+                        y={height - 8}
+                        textAnchor="middle"
+                        fontSize="10"
+                        fill="var(--text-muted)"
+                      >
+                        {pt.shortLabel}
+                      </text>
+                    )}
                   </g>
                 );
               })}
@@ -321,13 +328,13 @@ export function AnalyticsPanel({
               {unitsByType.map((item) => (
                 <div
                   key={item.type}
-                  className="flex items-center justify-between rounded-lg border px-2.5 py-1.5"
+                  className="min-w-0 flex items-center justify-between rounded-lg border px-2.5 py-1.5"
                   style={{
                     borderColor: 'var(--border-subtle)',
                     backgroundColor: 'var(--bg-surface-muted)',
                   }}
                 >
-                  <span className="flex items-center gap-2 truncate" style={{ color: 'var(--text-primary)' }}>
+                  <span className="min-w-0 flex items-center gap-2 truncate" style={{ color: 'var(--text-primary)' }}>
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: item.color }}

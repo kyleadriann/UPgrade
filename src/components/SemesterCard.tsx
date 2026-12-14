@@ -142,14 +142,14 @@ export function SemesterCard({
     >
       {/* Card Header */}
       <div
-        className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-4 md:flex-nowrap"
+        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3.5 py-2.5 sm:px-4"
         style={{
           backgroundColor: 'var(--up-green-solid)',
           color: '#ffffff',
           borderBottom: collapsed ? 'none' : '1px solid rgba(255, 255, 255, 0.14)',
         }}
       >
-        <div className="flex flex-wrap items-center gap-1.5 md:flex-nowrap">
+        <div className="min-w-0 flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={onToggleCollapse}
@@ -174,7 +174,7 @@ export function SemesterCard({
             value={semester.academicYear}
             onChange={(e) => onUpdateSemester({ academicYear: e.target.value })}
             aria-label="Academic year"
-            className="up-select up-select-on-green font-mono-num min-w-[7.25rem] cursor-pointer rounded-lg border px-2 py-1 text-xs font-semibold"
+            className="up-select up-select-on-green font-mono-num min-w-[6.75rem] cursor-pointer rounded-lg border px-2 py-1 text-xs font-semibold"
           >
             {ACADEMIC_YEARS.map((ay) => (
               <option key={ay} value={ay}>
@@ -188,7 +188,7 @@ export function SemesterCard({
             value={semester.term}
             onChange={(e) => onUpdateSemester({ term: e.target.value as TermType })}
             aria-label="Term"
-            className="up-select up-select-on-green min-w-[5.25rem] cursor-pointer rounded-lg border px-2 py-1 text-xs font-semibold"
+            className="up-select up-select-on-green min-w-[4.75rem] cursor-pointer rounded-lg border px-2 py-1 text-xs font-semibold"
           >
             {TERMS.map((t) => (
               <option key={t} value={t}>
@@ -222,7 +222,7 @@ export function SemesterCard({
         </div>
 
         {/* Right summary & actions */}
-        <div className="flex shrink-0 flex-wrap items-center gap-2 md:flex-nowrap">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
           <div className="flex items-center gap-1.5 whitespace-nowrap text-xs">
             <span
               className="font-mono-num"

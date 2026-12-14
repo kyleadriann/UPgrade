@@ -959,7 +959,7 @@ export function ShareCardModal({
               label: active.nextHonor ? `Gap to ${active.nextHonor.tier}` : 'Honor Status',
               value: active.nextHonor
                 ? sections.showGrade
-                  ? active.nextHonor.gap.toFixed(4)
+                  ? active.nextHonor.gap.toFixed(2)
                   : 'Running'
                 : 'Summa Range',
             },

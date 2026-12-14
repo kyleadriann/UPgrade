@@ -93,31 +93,31 @@ export interface StandingRule {
 export const ACADEMIC_STANDINGS: StandingRule[] = [
   {
     tier: 'University Scholar',
-    rangeLabel: '≤ 1.4500',
+    rangeLabel: '≤ 1.45',
     maxInclusive: 1.45,
     badgeVariant: 'gold',
   },
   {
     tier: 'College Scholar',
-    rangeLabel: '> 1.4500 & ≤ 1.7500',
+    rangeLabel: '> 1.45 & ≤ 1.75',
     maxInclusive: 1.75,
     badgeVariant: 'maroon',
   },
   {
     tier: 'Honor Roll',
-    rangeLabel: '> 1.7500 & ≤ 2.0000',
+    rangeLabel: '> 1.75 & ≤ 2.00',
     maxInclusive: 2.0,
     badgeVariant: 'green',
   },
   {
     tier: 'Good Standing',
-    rangeLabel: '> 2.0000 & ≤ 3.0000',
+    rangeLabel: '> 2.00 & ≤ 3.00',
     maxInclusive: 3.0,
     badgeVariant: 'blue',
   },
   {
     tier: 'Needs Improvement',
-    rangeLabel: '> 3.0000',
+    rangeLabel: '> 3.00',
     maxInclusive: null,
     badgeVariant: 'amber',
   },
@@ -134,19 +134,19 @@ export const LATIN_HONORS: LatinHonorRule[] = [
   {
     tier: 'Summa Cum Laude',
     cutoff: 1.2,
-    rangeLabel: '≤ 1.2000',
+    rangeLabel: '≤ 1.20',
     badgeVariant: 'gold',
   },
   {
     tier: 'Magna Cum Laude',
     cutoff: 1.45,
-    rangeLabel: '> 1.2000 & ≤ 1.4500',
+    rangeLabel: '> 1.20 & ≤ 1.45',
     badgeVariant: 'maroon',
   },
   {
     tier: 'Cum Laude',
     cutoff: 1.75,
-    rangeLabel: '> 1.4500 & ≤ 1.7500',
+    rangeLabel: '> 1.45 & ≤ 1.75',
     badgeVariant: 'green',
   },
 ];
@@ -194,7 +194,7 @@ export function round4(value: number): number {
 
 export function formatGwa(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return '—';
-  return round4(value).toFixed(4);
+  return round4(value).toFixed(2);
 }
 
 export function getAcademicStanding(gwa: number | null): AcademicStandingTier | null {

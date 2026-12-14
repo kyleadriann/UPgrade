@@ -508,8 +508,8 @@ export function computeLatinHonorsPlan(
         status: qualified ? 'achieved' : 'out_of_reach',
         headline: qualified ? 'Qualified at current CWAG' : 'Cutoff missed',
         detail: qualified
-          ? `Your CWAG (${currentCwag!.toFixed(4)}) meets ≤ ${rule.cutoff.toFixed(4)}.`
-          : `Requires ≤ ${rule.cutoff.toFixed(4)} with 0 remaining units.`,
+          ? `Your CWAG (${currentCwag!.toFixed(2)}) meets ≤ ${rule.cutoff.toFixed(2)}.`
+          : `Requires ≤ ${rule.cutoff.toFixed(2)} with 0 remaining units.`,
       };
     }
 
@@ -522,8 +522,8 @@ export function computeLatinHonorsPlan(
         cutoff: rule.cutoff,
         requiredAverage: reqRounded,
         status: 'out_of_reach',
-        headline: `Out of reach (needs ${reqRounded.toFixed(4)})`,
-        detail: `Even with straight 1.00s across ${safeRemaining}u, best CWAG is ${bestPossibleCwag?.toFixed(4)}.`,
+        headline: `Out of reach (needs ${reqRounded.toFixed(2)})`,
+        detail: `Even with straight 1.00s across ${safeRemaining}u, best CWAG is ${bestPossibleCwag?.toFixed(2)}.`,
       };
     }
 
@@ -534,7 +534,7 @@ export function computeLatinHonorsPlan(
         requiredAverage: Math.min(3.0, reqRounded),
         status: 'achieved',
         headline: 'Secured with passing grades',
-        detail: `Passing all ${safeRemaining}u (≤ 3.00) keeps CWAG ≤ ${rule.cutoff.toFixed(4)}.`,
+        detail: `Passing all ${safeRemaining}u (≤ 3.00) keeps CWAG ≤ ${rule.cutoff.toFixed(2)}.`,
       };
     }
 
@@ -546,8 +546,8 @@ export function computeLatinHonorsPlan(
       cutoff: rule.cutoff,
       requiredAverage: clampedReq,
       status,
-      headline: `Need ≤ ${clampedReq.toFixed(4)} avg`,
-      detail: `Maintain a ${clampedReq.toFixed(4)} average across your remaining ${safeRemaining} academic units.`,
+      headline: `Need ≤ ${clampedReq.toFixed(2)} avg`,
+      detail: `Maintain a ${clampedReq.toFixed(2)} average across your remaining ${safeRemaining} academic units.`,
     };
   });
 

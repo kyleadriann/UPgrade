@@ -5,7 +5,7 @@ import {
   solvePlannedCourseTarget,
 } from '../calculator';
 import type { TranscriptState } from '../types';
-import { getAcademicStanding, getMinRegularLoad } from '../upRules';
+import { formatGwa, getAcademicStanding, getMinRegularLoad } from '../upRules';
 import { isDecemberDate } from '../../hooks/usePaskoMode';
 
 function makeBaseState(semesters: TranscriptState['semesters'], whatIfEnabled = false): TranscriptState {
@@ -31,6 +31,10 @@ describe('Academic Standing boundary rules', () => {
     expect(getAcademicStanding(3.0)).toBe('Good Standing');
     expect(getAcademicStanding(3.0001)).toBe('Needs Improvement');
     expect(getAcademicStanding(null)).toBeNull();
+    expect(formatGwa(1.0)).toBe('1.00');
+    expect(formatGwa(1.46875)).toBe('1.47');
+    expect(formatGwa(1.4272)).toBe('1.43');
+    expect(formatGwa(null)).toBe('—');
   });
 
   it('applies OVPAA Memo 2022-09 12-unit regular load for AY 2020-2021 and 2021-2022', () => {

@@ -41,7 +41,7 @@ export function StickySummaryHud({
         <div className="flex flex-col justify-center">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
             <span>{whatIfEnabled ? 'Projected CWAG' : 'Cumulative CWAG'}</span>
-            {delta !== null && Math.abs(delta) >= 0.00005 && (
+            {delta !== null && Math.abs(delta) >= 0.005 && (
               <span
                 className="font-mono-num rounded px-1.5 py-0.5 text-[10px] font-bold"
                 style={{
@@ -50,11 +50,11 @@ export function StickySummaryHud({
                   color: delta < 0 ? 'var(--up-green)' : 'var(--danger-red)',
                 }}
               >
-                {delta > 0 ? `+${delta.toFixed(4)}` : delta.toFixed(4)}
+                {delta > 0 ? `+${delta.toFixed(2)}` : delta.toFixed(2)}
               </span>
             )}
           </div>
-          <div className="mt-0.5 flex items-baseline gap-2.5">
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
             <span
               className="font-display font-mono-num text-2xl font-bold tracking-tight sm:text-3xl"
               style={{ color: 'var(--text-primary)' }}
@@ -128,9 +128,9 @@ export function StickySummaryHud({
                   style={{ color: 'var(--up-maroon)' }}
                   aria-hidden="true"
                 />
-                <span>
+                <span className="min-w-0 leading-snug">
                   <strong className="font-mono-num" style={{ color: 'var(--text-primary)' }}>
-                    {active.nextHonor.gap.toFixed(4)}
+                    {active.nextHonor.gap.toFixed(2)}
                   </strong>{' '}
                   <span style={{ color: 'var(--text-secondary)' }}>
                     to {active.nextHonor.tier}

@@ -361,7 +361,7 @@ export function CourseRow({
             onKeyDown={handleKeyDown}
             placeholder="e.g. CMSC 123"
             aria-label="Course code"
-            className={`w-full min-w-[96px] rounded-md border px-2 ${ctrlPy} font-medium transition-colors`}
+            className={`w-full min-w-[90px] rounded-md border px-2 ${ctrlPy} font-medium transition-colors`}
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-subtle)',
@@ -381,7 +381,7 @@ export function CourseRow({
         <CourseTypeSelect
           value={course.type}
           onChange={(type) => onUpdate({ type })}
-          className={`min-w-[132px] ${isDense ? 'py-1 text-xs' : ''}`}
+          className={`min-w-[116px] ${isDense ? 'py-1 text-xs' : ''}`}
         />
       </td>
 
@@ -401,7 +401,7 @@ export function CourseRow({
             isModified={meta.isWhatIfModified}
             onChange={(grade) => onUpdate({ grade })}
             onKeyDown={handleKeyDown}
-            className={`min-w-[168px] ${isDense ? 'py-1 text-xs' : ''}`}
+            className={`min-w-[144px] ${isDense ? 'py-1 text-xs' : ''}`}
           />
           {whatIfEnabled && meta.isWhatIfModified && (
             <span
